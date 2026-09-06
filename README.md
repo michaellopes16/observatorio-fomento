@@ -50,6 +50,10 @@ Este guia explica como obter o código, preparar o ambiente, executar localmente
 
 ## 3. Arquitetura resumida
 
+![Arquitetura da solução do Observatório de Editais de Fomento](public/arquitetura-observatorio.svg)
+
+O diagrama representa os componentes atualmente utilizados e os principais fluxos entre eles:
+
 1. O navegador acessa a aplicação Next.js.
 2. As rotas em `app/api` consultam e atualizam o PostgreSQL.
 3. O Neon armazena usuários, perfis, fontes, oportunidades, notificações, sessões, varreduras e fila de e-mails.
