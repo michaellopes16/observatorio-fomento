@@ -156,7 +156,7 @@ function extractDeadline(text: string) {
   const clean = decode(text),
     contexts = [
       ...clean.matchAll(
-        /(?:inscri(?:ção|ções)|submiss(?:ão|ões)|candidat(?:ura|uras)|propostas?).{0,180}/gi,
+        /(?:inscri(?:ção|ções)|submiss(?:ão|ões)|candidat(?:ura|uras)|propostas?).{0,500}/gi,
       ),
     ].map((x) => x[0]);
   let best: Date | null = null;
@@ -314,7 +314,7 @@ function candidatesFrom(html: string, base: string) {
       continue;
     found.set(url, label);
   }
-  return [...found].slice(0, 10);
+  return [...found].slice(0, 40);
 }
 async function validate(url: string, source: { name: string; url: string }) {
   const html = await fetchText(url);
@@ -324,16 +324,14 @@ async function validate(url: string, source: { name: string; url: string }) {
   if (
     !title ||
     title.length < 12 ||
-    /(resultado|homologa|classifica|encerrad|revogad)/i.test(
-      title + " " + text.slice(0, 4000),
-    )
+    /(resultado|homologa|classifica|encerrad|revogad)/i.test(title)
   )
     return null;
   const deadline = extractDeadline(html);
   if (!deadline || deadline.getTime() < Date.now()) return null;
   const specific =
     /(edital|chamada|processo seletivo|seleção|selecao)\s*(?:públic[oa])?\s*(?:n[º°o.]*)?\s*\d/i.test(
-      title + " " + text.slice(0, 2500),
+      title + " " + text.slice(0, 50000),
     );
   if (!specific) return null;
   return {
@@ -394,11 +392,18 @@ async function runScan() {
       const validated = await Promise.all(
         candidates.map(([url]) => validate(url, source).catch(() => null)),
       );
+      const validItems = validated.filter(Boolean);
+      if (!validItems.length) {
+        errors.push(
+          `${source.name}: nenhum candidato pôde ser confirmado; registros anteriores foram preservados`,
+        );
+        continue;
+      }
       await db
         .update(opportunities)
         .set({ active: false })
         .where(eq(opportunities.sourceUrl, source.url));
-      for (const item of validated.filter(Boolean)) {
+      for (const item of validItems) {
         const [existing] = await db
           .select({ id: opportunities.id })
           .from(opportunities)
@@ -523,7 +528,11 @@ export async function GET(request: Request) {
   const stale =
     !last?.finishedAt ||
     Date.now() - new Date(last.finishedAt).getTime() > 10 * 60 * 60 * 1000;
-  if (url.searchParams.get("refresh") === "1" && stale) await runScan();
+  if (
+    url.searchParams.get("refresh") === "1" &&
+    (stale || url.searchParams.get("force") === "1")
+  )
+    await runScan();
   const rows = await db
     .select()
     .from(opportunities)
