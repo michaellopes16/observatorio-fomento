@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "0 11,23 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/scan-now"
 
 jobs:
   scan:
