@@ -22,4 +22,4 @@ Esta cópia não contém a configuração de hospedagem do ChatGPT Sites nem o v
 
 A cópia independente está preparada para implantação contínua na Vercel, mantendo a versão atual em funcionamento durante a migração.
 
-A publicação da branch `main` é realizada automaticamente pela integração entre GitHub e Vercel.
+A publicação da branch `main` é realizada automaticamente pela integração entre GitHub e Vercel, usando o preset oficial do Next.js.
