@@ -183,7 +183,7 @@ const absolute = (href: string, base: string) => {
 function kindFor(text: string) {
   const t = text.toLowerCase();
   if (
-    /exterior|internacional|fulbright|sanduíche|sanduiche|mobilidade|coopera|\\/paises\\/|bolsas-e-auxilios-internacionais/.test(
+    /exterior|internacional|fulbright|sanduíche|sanduiche|mobilidade|coopera|[/]paises[/]|bolsas-e-auxilios-internacionais/.test(
       t,
     )
   )
