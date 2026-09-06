@@ -159,7 +159,6 @@ function extractDeadline(text: string) {
         /(?:inscri(?:ção|ções)|submiss(?:ão|ões)|candidat(?:ura|uras)|propostas?).{0,500}/gi,
       ),
     ].map((x) => x[0]);
-  let best: Date | null = null;
   for (const context of contexts) {
     const dates = [
       ...context.matchAll(
@@ -168,9 +167,9 @@ function extractDeadline(text: string) {
     ]
       .map((x) => parseDate(x[0]))
       .filter(Boolean) as Date[];
-    for (const date of dates) if (!best || date > best) best = date;
+    if (dates.length) return dates[0];
   }
-  return best;
+  return null;
 }
 const absolute = (href: string, base: string) => {
   try {
@@ -197,12 +196,12 @@ function areaFor(text: string) {
   const t = text.toLowerCase();
   if (/inteligência artificial|inteligencia artificial|\bia\b/.test(t))
     return "Inteligência Artificial";
+  if (/internacional|exterior|coopera|sanduíche/.test(t))
+    return "Cooperação Internacional";
   if (/saúde|saude|biotec|doença/.test(t)) return "Saúde e Biotecnologia";
   if (/educa|ensino|formação/.test(t)) return "Educação e Formação";
   if (/agro|rural|agric/.test(t)) return "Agropecuária";
   if (/ambiente|clima|sustent/.test(t)) return "Meio Ambiente";
-  if (/internacional|exterior|coopera|sanduíche/.test(t))
-    return "Cooperação Internacional";
   return "Pesquisa e Inovação";
 }
 function docsFor(text: string) {
@@ -268,7 +267,7 @@ function pdfFrom(html: string, pageUrl: string) {
       combined = `${label} ${url}`;
     if (
       !url ||
-      !/(\.pdf(?:$|[?#])|download|arquivo)/i.test(url) ||
+      !/(\.pdf(?:\/|$|[?#])|@@display-file\/file)/i.test(url) ||
       /(resultado|homologa|classifica|recurso|retifica|cronograma|formulário|formulario|anexo)/i.test(
         combined,
       )
@@ -278,6 +277,7 @@ function pdfFrom(html: string, pageUrl: string) {
     if (/edital|chamada|texto completo|inteiro teor/i.test(label)) score += 5;
     if (/\.pdf(?:$|[?#])/i.test(url)) score += 2;
     if (/edital|chamada/i.test(url)) score += 2;
+    if (combined.includes(String(new Date().getUTCFullYear()))) score += 4;
     candidates.push({ url, score });
   }
   return candidates.sort((a, b) => b.score - a.score)[0]?.url || "";
