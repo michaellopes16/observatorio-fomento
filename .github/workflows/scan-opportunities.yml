@@ -1,0 +1,19 @@
+name: Varredura de editais
+
+on:
+  schedule:
+    - cron: "0 11,23 * * *"
+  workflow_dispatch:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Executar varredura protegida
+        env:
+          OBSERVATORIO_URL: ${{ secrets.OBSERVATORIO_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl --fail-with-body --retry 3 --retry-delay 10 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${OBSERVATORIO_URL}/api/opportunities?refresh=1&run=$(date -u +%s)"

@@ -1,0 +1,11 @@
+import { and, desc, eq } from "drizzle-orm";
+import { getDb } from "../../../db";
+import { notifications } from "../../../db/schema";
+import { getCurrentUser } from "../../site-auth";
+const seeds=[
+ {notificationKey:"pdse-22-2026",title:"PDSE 2026: seleção interna próxima",message:"A seleção interna nas IES vai até 30/09. Prepare a proposta e a documentação de proficiência.",url:"https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/multinacional/programa-de-doutorado-sanduiche-no-exterior-pdse"},
+ {notificationKey:"cnpq-24-2026",title:"Biotecnologia encerra em 18/09",message:"A Chamada CNPq nº 24/2026 está entre os prazos mais próximos do observatório.",url:"https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-24-2026/chamada-publica-cnpq-N-24-2026"},
+ {notificationKey:"new-categories",title:"Novas áreas disponíveis",message:"Bolsas nacionais e oportunidades internacionais agora têm painéis próprios.",url:"/#editais"},
+];
+export async function GET(){const user=await getCurrentUser();if(!user)return Response.json({error:"Não autenticado"},{status:401});try{const db=getDb(),now=new Date().toISOString();for(const seed of seeds)await db.insert(notifications).values({...seed,userEmail:user.email,read:false,createdAt:now}).onConflictDoNothing();const rows=await db.select().from(notifications).where(eq(notifications.userEmail,user.email)).orderBy(desc(notifications.id));return Response.json({notifications:rows,unread:rows.filter(x=>!x.read).length})}catch{return Response.json({error:"Não foi possível carregar as notificações."},{status:503})}}
+export async function PATCH(request:Request){const user=await getCurrentUser();if(!user)return Response.json({error:"Não autenticado"},{status:401});const body=await request.json() as {id?:number;all?:boolean};try{const db=getDb();if(body.all)await db.update(notifications).set({read:true}).where(eq(notifications.userEmail,user.email));else if(body.id)await db.update(notifications).set({read:true}).where(and(eq(notifications.id,Number(body.id)),eq(notifications.userEmail,user.email)));return Response.json({ok:true})}catch{return Response.json({error:"Não foi possível atualizar a notificação."},{status:503})}}
