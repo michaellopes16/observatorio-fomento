@@ -21,3 +21,5 @@ Esta cópia não contém a configuração de hospedagem do ChatGPT Sites nem o v
 ## Hospedagem provisória
 
 A cópia independente está preparada para implantação contínua na Vercel, mantendo a versão atual em funcionamento durante a migração.
+
+A publicação da branch `main` é realizada automaticamente pela integração entre GitHub e Vercel.
