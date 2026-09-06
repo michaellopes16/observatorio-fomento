@@ -17,3 +17,7 @@ O projeto exige Node.js 22 ou superior. Consulte `MIGRACAO.md` para a publicaç�
 ## Garantia de isolamento
 
 Esta cópia não contém a configuração de hospedagem do ChatGPT Sites nem o vínculo com o banco Cloudflare D1. Alterações aqui não modificam o Observatório atualmente publicado.
+
+## Hospedagem provisória
+
+A cópia independente está preparada para implantação contínua na Vercel, mantendo a versão atual em funcionamento durante a migração.
