@@ -192,12 +192,27 @@ function kindFor(text: string) {
     return "national";
   return "funding";
 }
-function areaFor(text: string) {
-  const t = text.toLowerCase();
+function areaFor(title: string, body = "", pageUrl = "") {
+  const heading = title.toLowerCase();
+  const location = pageUrl.toLowerCase();
+  if (
+    /internacional|exterior|coopera|sanduíche|sanduiche/.test(heading) ||
+    /bolsas-e-auxilios-internacionais|\/paises\//.test(location)
+  )
+    return "Cooperação Internacional";
+  if (/inteligência artificial|inteligencia artificial|\bia\b/.test(heading))
+    return "Inteligência Artificial";
+  if (/saúde|saude|biotec|doença/.test(heading))
+    return "Saúde e Biotecnologia";
+  if (/educa|ensino|formação/.test(heading)) return "Educação e Formação";
+  if (/agro|rural|agric/.test(heading)) return "Agropecuária";
+  if (/ambiente|clima|sustent|amazônia|amazonia/.test(heading))
+    return "Meio Ambiente";
+  if (/rede de pesquisa|desenvolvimento regional/.test(heading))
+    return "Pesquisa e Inovação";
+  const t = `${heading} ${body.toLowerCase()}`;
   if (/inteligência artificial|inteligencia artificial|\bia\b/.test(t))
     return "Inteligência Artificial";
-  if (/internacional|exterior|coopera|sanduíche/.test(t))
-    return "Cooperação Internacional";
   if (/saúde|saude|biotec|doença/.test(t)) return "Saúde e Biotecnologia";
   if (/educa|ensino|formação/.test(t)) return "Educação e Formação";
   if (/agro|rural|agric/.test(t)) return "Agropecuária";
@@ -339,8 +354,8 @@ async function validate(url: string, source: { name: string; url: string }) {
     pdfUrl: pdfFrom(html, url),
     title,
     agency: agencyFor(source.name),
-    kind: kindFor(title + " " + source.name),
-    area: areaFor(title + " " + text.slice(0, 5000)),
+    kind: kindFor(title + " " + source.name + " " + url),
+    area: areaFor(title, text.slice(0, 5000), url),
     summary: summaryFrom(html, title),
     published: publishedFrom(html),
     deadline: fmt(deadline),
